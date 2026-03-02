@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>To-Do (Flask + SQLite)</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <h1>✅ To-Do</h1>
+      <p>Python + Flask + SQLite (um CRUD simples)</p>
+    </header>
+
+    <section class="card">
+      <form class="add" action="{{ url_for('add') }}" method="post" autocomplete="off">
+        <input name="title" placeholder="Digite uma tarefa..." maxlength="120" required>
+        <button type="submit">Adicionar</button>
+      </form>
+    </section>
+
+    <section class="card">
+      {% if tasks|length == 0 %}
+        <p class="empty">Nenhuma tarefa ainda. Crie a primeira 👇</p>
+      {% else %}
+        <ul class="list">
+          {% for t in tasks %}
+            <li class="item {{ 'done' if t['done'] == 1 else '' }}">
+              <div class="left">
+                <form action="{{ url_for('toggle', task_id=t['id']) }}" method="post">
+                  <button class="ghost" title="Concluir/desfazer" type="submit">
+                    {{ '☑' if t['done'] == 1 else '☐' }}
+                  </button>
+                </form>
+
+                <div class="txt">
+                  <div class="title">{{ t['title'] }}</div>
+                  <div class="meta">Criada em: {{ t['created_at'] }}</div>
+                </div>
+              </div>
+
+              <form action="{{ url_for('delete', task_id=t['id']) }}" method="post">
+                <button class="danger" type="submit" title="Excluir">🗑</button>
+              </form>
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </section>
+
+    <footer class="foot">
+      <small>Arquivo do banco: <code>database.db</code></small>
+    </footer>
+  </main>
+</body>
+</html>
